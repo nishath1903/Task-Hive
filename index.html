@@ -1,0 +1,151 @@
+  <!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <title>TaskHive – Organize Your Tasks</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="index.css">
+</head>
+<body class="bg-[#dad7cd] text-[#3a5a40] transition-colors duration-500">
+
+  <!-- Header -->
+  <header class="flex justify-between items-center px-6 py-4 bg-gradient-to-r from-[#588157] to-[#3a5a40] text-white shadow-md">
+    <h1 class="text-2xl font-bold">TaskHive</h1>
+    <div class="flex items-center gap-4">
+      <button id="darkModeToggle" class="px-3 py-1 bg-[#a3b18a] rounded hover:bg-[#344e41] transition">Dark Mode</button>
+      <i class="fa-solid fa-user fa-flip text-2xl p-2 bg-[#a3b18a] text-[#344e41] rounded-full"></i>
+
+    </div>
+  </header>
+
+  <div class="flex flex-col md:flex-row">
+
+    <!-- Sidebar -->
+    <aside class="md:w-72 bg-[#a3b18a] p-4 flex flex-col gap-6">
+      <h2 class="font-bold text-[#344e41]">Filters</h2>
+      <select id="statusFilter" class="p-2 rounded border border-[#344e41]">
+        <option value="all">All Status</option>
+        <option value="todo">To-Do</option>
+        <option value="inprogress">In Progress</option>
+        <option value="completed">Completed</option>
+      </select>
+      <select id="priorityFilter" class="p-2 rounded border border-[#344e41]">
+        <option value="all">All Priorities</option>
+        <option value="low">Low</option>
+        <option value="medium">Medium</option>
+        <option value="high">High</option>
+      </select>
+
+      <!-- Stats -->
+      <div class="mt-6">
+        <h2 class="font-bold text-[#344e41] mb-2">Stats</h2>
+        <div class="grid grid-cols-2 gap-2">
+          <div class="bg-[#588157] p-2 rounded text-white text-center">
+            <p>Total</p>
+            <p id="totalTasks">0</p>
+          </div>
+          <div class="bg-[#3a5a40] p-2 rounded text-white text-center">
+            <p>Completed</p>
+            <p id="completedTasks">0</p>
+          </div>
+          <div class="bg-[#344e41] p-2 rounded text-white text-center">
+            <p>Pending</p>
+            <p id="pendingTasks">0</p>
+          </div>
+          <div class="bg-[#a3b18a] p-2 rounded text-[#3a5a40] text-center">
+            <p>High Priority</p>
+            <p id="highPriorityTasks">0</p>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 p-4 flex flex-col gap-4">
+      <!-- Top Controls -->
+      <div class="flex justify-between items-center flex-wrap gap-2">
+        <input type="text" id="searchInput" placeholder="Search tasks..." class="p-2 rounded border border-[#344e41] flex-1">
+        <button id="addTaskBtn" class="px-4 py-2 bg-[#588157] text-white rounded hover:bg-[#344e41] transition">Add Task</button>
+      </div>
+
+      <!-- Dashboard Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
+        <div class="bg-[#dad7cd] p-4 rounded shadow hover:scale-105 transition cursor-pointer">
+          <div class="text-center">
+  <i class="fa-solid fa-list-check text-3xl"></i>
+</div>
+
+          <p class="font-bold text-center">Total Tasks</p>
+          <p class="text-center" id="cardTotalTasks">0</p>
+        </div>
+        <div class="bg-[#dad7cd] p-4 rounded shadow hover:scale-105 transition cursor-pointer">
+          <div class="text-center">
+  <i class="fa-solid fa-circle-check text-3xl"></i>
+</div>
+
+          <p class="font-bold text-center">Completed</p>
+          <p class="text-center" id="cardCompletedTasks">0</p>
+        </div>
+        <div class="bg-[#dad7cd] p-4 rounded shadow hover:scale-105 transition cursor-pointer">
+          <div class="text-center"><i class="fa-solid fa-fire text-3xl"></i></div>
+          
+          <p class="font-bold text-center">High Priority</p>
+          <p class="text-center" id="cardHighPriorityTasks">0</p>
+        </div>
+      </div>
+
+      <!-- Kanban Board -->
+      <div class="flex gap-4 mt-6 overflow-auto" id="board">
+        <div class="flex-1 bg-[#dad7cd] rounded p-2">
+          <h3 class="font-bold text-center mb-2">To-Do</h3>
+          <div class="task-column" data-status="todo"></div>
+        </div>
+        <div class="flex-1 bg-[#dad7cd] rounded p-2">
+          <h3 class="font-bold text-center mb-2">In Progress</h3>
+          <div class="task-column" data-status="inprogress"></div>
+        </div>
+        <div class="flex-1 bg-[#dad7cd] rounded p-2">
+          <h3 class="font-bold text-center mb-2">Completed</h3>
+          <div class="task-column" data-status="completed"></div>
+        </div>
+      </div>
+    </main>
+
+  </div>
+
+  <!-- Add/Edit Task Modal -->
+  <div id="taskModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center hidden">
+    <div class="bg-[#a3b18a] p-6 rounded w-96">
+      <h2 class="text-[#3a5a40] font-bold text-xl mb-4" id="modalTitle">Add Task</h2>
+      <form id="taskForm" class="flex flex-col gap-3">
+        <input type="text" id="taskTitle" placeholder="Task Title" class="p-2 rounded border border-[#344e41]" required>
+        <textarea id="taskDesc" placeholder="Task Description" class="p-2 rounded border border-[#344e41]"></textarea>
+        <input type="url" id="taskImage" placeholder="Image URL (optional)" class="p-2 rounded border border-[#344e41]">
+        <select id="taskPriority" class="p-2 rounded border border-[#344e41]">
+          <option value="low">Low</option>
+          <option value="medium" selected>Medium</option>
+          <option value="high">High</option>
+        </select>
+        <select id="taskStatus" class="p-2 rounded border border-[#344e41]">
+          <option value="todo" selected>To-Do</option>
+          <option value="inprogress">In Progress</option>
+          <option value="completed">Completed</option>
+        </select>
+        <input type="date" id="taskDue" class="p-2 rounded border border-[#344e41]">
+        <div class="flex justify-end gap-2 mt-2">
+          <button type="button" id="closeModal" class="px-4 py-2 rounded bg-[#344e41] text-white hover:bg-[#588157]">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded bg-[#588157] text-white hover:bg-[#344e41]">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Notifications -->
+  <div id="toastContainer" class="fixed top-4 right-4 flex flex-col gap-2"></div>
+
+  <script src="index.js"></script>
+</body>
+</html>
